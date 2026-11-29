@@ -1,0 +1,69 @@
+<policies>
+  <inbound>
+    <base />
+    <choose>
+      <when condition='@(!System.Text.RegularExpressions.Regex.IsMatch(context.Request.MatchedParameters.GetValueOrDefault("id", ""), @"\A[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\z"))'>
+        <return-response>
+          <set-status code="400" reason="Document UUID required" />
+          <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+          <set-body>{"statusCode":400,"error":"Document UUID required"}</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <send-request mode="new" response-variable-name="metadata" timeout="20" ignore-error="false">
+      <set-url>@("__ALFRESCO_URL__/api/-default-/public/alfresco/versions/1/nodes/" + context.Request.MatchedParameters["id"] + "?include=properties")</set-url>
+      <set-method>GET</set-method>
+      <set-header name="Authorization" exists-action="override"><value>@(context.Request.Headers.GetValueOrDefault("Authorization", ""))</value></set-header>
+    </send-request>
+    <choose>
+      <when condition='@(((IResponse)context.Variables["metadata"]).StatusCode != 200)'>
+        <return-response>
+          <set-status code='@(((IResponse)context.Variables["metadata"]).StatusCode)' reason="Document unavailable" />
+          <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+          <set-body>@(new JObject(new JProperty("statusCode", ((IResponse)context.Variables["metadata"]).StatusCode), new JProperty("error", "Document unavailable")).ToString())</set-body>
+        </return-response>
+      </when>
+      <when condition='@((string)((IResponse)context.Variables["metadata"]).Body.As&lt;JObject&gt;(preserveContent: true)["entry"]["content"]?["mimeType"] != "text/plain")'>
+        <return-response>
+          <set-status code="415" reason="Plain text required" />
+          <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+          <set-body>{"statusCode":415,"error":"Plain text required"}</set-body>
+        </return-response>
+      </when>
+      <when condition='@((long)((IResponse)context.Variables["metadata"]).Body.As&lt;JObject&gt;(preserveContent: true)["entry"]["content"]["sizeInBytes"] &gt; 65536)'>
+        <return-response>
+          <set-status code="413" reason="Document exceeds 64 KiB" />
+          <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+          <set-body>{"statusCode":413,"error":"Document exceeds 64 KiB"}</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <rewrite-uri template="/api/-default-/public/alfresco/versions/1/nodes/{id}/content" copy-unmatched-params="false" />
+  </inbound>
+  <backend><base /></backend>
+  <outbound>
+    <base />
+    <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+    <choose>
+      <when condition='@(context.Response.StatusCode == 200 &amp;&amp; System.Text.Encoding.UTF8.GetByteCount(context.Response.Body.As&lt;string&gt;(preserveContent: true)) &gt; 65536)'>
+        <return-response>
+          <set-status code="413" reason="Document exceeds 64 KiB" />
+          <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+          <set-body>{"statusCode":413,"error":"Document exceeds 64 KiB"}</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <set-body>@{
+      if (context.Response.StatusCode != 200) {
+        return new JObject(new JProperty("statusCode", context.Response.StatusCode), new JProperty("error", "Alfresco content request rejected")).ToString();
+      }
+      var entry = ((IResponse)context.Variables["metadata"]).Body.As&lt;JObject&gt;()["entry"];
+      return new JObject(
+        new JProperty("id", entry["id"]),
+        new JProperty("title", entry["properties"]?["cm:title"] ?? entry["name"]),
+        new JProperty("content", context.Response.Body.As&lt;string&gt;())
+      ).ToString();
+    }</set-body>
+  </outbound>
+  <on-error><base /></on-error>
+</policies>

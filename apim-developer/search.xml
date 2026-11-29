@@ -1,0 +1,48 @@
+<policies>
+  <inbound>
+    <base />
+    <set-variable name="term" value='@(context.Request.MatchedParameters.GetValueOrDefault("query", ""))' />
+    <choose>
+      <when condition='@(String.IsNullOrWhiteSpace((string)context.Variables["term"]) || !System.Text.RegularExpressions.Regex.IsMatch((string)context.Variables["term"], @"\A[\p{L}\p{N} -]{1,80}\z"))'>
+        <return-response>
+          <set-status code="400" reason="Literal keywords required" />
+          <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+          <set-body>{"statusCode":400,"error":"Literal keywords required"}</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <rewrite-uri template="/api/-default-/public/search/versions/1/search" copy-unmatched-params="false" />
+    <set-method>POST</set-method>
+    <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+    <set-body>@{
+      var term = ((string)context.Variables["term"]).Trim();
+      return new JObject(
+        new JProperty("query", new JObject(new JProperty("language", "afts"), new JProperty("query", "TYPE:\"cm:content\" AND TEXT:\"" + term + "\""))),
+        new JProperty("paging", new JObject(new JProperty("maxItems", 5), new JProperty("skipCount", 0))),
+        new JProperty("include", new JArray("properties")),
+        new JProperty("fields", new JArray("id", "name", "properties"))
+      ).ToString();
+    }</set-body>
+  </inbound>
+  <backend><base /></backend>
+  <outbound>
+    <base />
+    <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+    <set-body>@{
+      if (context.Response.StatusCode != 200) {
+        return new JObject(new JProperty("statusCode", context.Response.StatusCode), new JProperty("error", "Alfresco search rejected")).ToString();
+      }
+      var body = context.Response.Body.As&lt;JObject&gt;();
+      var results = new JArray();
+      foreach (var item in (JArray)body["list"]["entries"]) {
+        var entry = item["entry"];
+        results.Add(new JObject(
+          new JProperty("id", entry["id"]),
+          new JProperty("title", entry["properties"]?["cm:title"] ?? entry["name"])
+        ));
+      }
+      return new JObject(new JProperty("results", results), new JProperty("hasMore", body["list"]["pagination"]["hasMoreItems"])).ToString();
+    }</set-body>
+  </outbound>
+  <on-error><base /></on-error>
+</policies>

@@ -1,0 +1,23 @@
+<policies>
+  <inbound>
+    <base />
+    <rewrite-uri template="/api/-default-/public/alfresco/versions/1/people/-me-" copy-unmatched-params="false" />
+  </inbound>
+  <backend><base /></backend>
+  <outbound>
+    <base />
+    <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+    <set-body>@{
+      if (context.Response.StatusCode != 200) {
+        return new JObject(new JProperty("statusCode", context.Response.StatusCode), new JProperty("error", "Alfresco identity request rejected")).ToString();
+      }
+      var entry = context.Response.Body.As&lt;JObject&gt;()["entry"];
+      var principal = ((Jwt)context.Variables["userJwt"]).Claims.GetValueOrDefault("__PRINCIPAL_CLAIM__", "");
+      return new JObject(
+        new JProperty("matchesAuthenticatedUser", String.Equals((string)entry["id"], principal, StringComparison.OrdinalIgnoreCase)),
+        new JProperty("isAdmin", entry["capabilities"]["isAdmin"])
+      ).ToString();
+    }</set-body>
+  </outbound>
+  <on-error><base /></on-error>
+</policies>

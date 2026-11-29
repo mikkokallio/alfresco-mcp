@@ -1,10 +1,10 @@
 param location string
 param name string
-param tenantId string
-param mcpApplicationId string
 param backendApplicationId string
-param backendScopeName string
+param backendScopeId string
+param backendScopeName string = 'alf_access'
 param principalClaim string
+@minLength(1)
 param allowedClientIds array
 param alfrescoBaseUrl string
 param networkResourceGroup string
@@ -19,6 +19,18 @@ resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' 
   name: '${name}-identity'
   location: location
 }
+
+module entra './entra.bicep' = {
+  name: '${name}-entra'
+  params: {
+    name: name
+    backendApplicationId: backendApplicationId
+    backendScopeId: backendScopeId
+    allowedClientIds: allowedClientIds
+    identityPrincipalId: identity.properties.principalId
+  }
+}
+
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   name: storageName
   location: location
@@ -130,8 +142,8 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'AzureWebJobsStorage__clientId', value: identity.properties.clientId }
         { name: 'AzureWebJobsStorage__blobServiceUri', value: storage.properties.primaryEndpoints.blob }
         { name: 'AzureWebJobsStorage__queueServiceUri', value: storage.properties.primaryEndpoints.queue }
-        { name: 'TENANT_ID', value: tenantId }
-        { name: 'MCP_APP_ID', value: mcpApplicationId }
+        { name: 'TENANT_ID', value: tenant().tenantId }
+        { name: 'MCP_APP_ID', value: entra.outputs.applicationId }
         { name: 'MI_CLIENT_ID', value: identity.properties.clientId }
         { name: 'BACKEND_APP_ID', value: backendApplicationId }
         { name: 'BACKEND_SCOPE_NAME', value: backendScopeName }
@@ -139,7 +151,7 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'PRINCIPAL_CLAIM', value: principalClaim }
         { name: 'ALLOWED_CLIENT_IDS', value: join(allowedClientIds, ',') }
         { name: 'ALFRESCO_BASE_URL', value: alfrescoBaseUrl }
-        { name: 'WEBSITE_AUTH_PRM_DEFAULT_WITH_SCOPES', value: 'api://${mcpApplicationId}/mcp_access' }
+        { name: 'WEBSITE_AUTH_PRM_DEFAULT_WITH_SCOPES', value: entra.outputs.clientScope }
       ]
     }
   }
@@ -159,11 +171,11 @@ resource auth 'Microsoft.Web/sites/config@2024-04-01' = {
       azureActiveDirectory: {
         enabled: true
         registration: {
-          clientId: mcpApplicationId
-          openIdIssuer: '${environment().authentication.loginEndpoint}${tenantId}/v2.0'
+          clientId: entra.outputs.applicationId
+          openIdIssuer: '${environment().authentication.loginEndpoint}${tenant().tenantId}/v2.0'
         }
         validation: {
-          allowedAudiences: [mcpApplicationId]
+          allowedAudiences: [entra.outputs.applicationId]
           defaultAuthorizationPolicy: { allowedApplications: allowedClientIds }
         }
       }
@@ -173,4 +185,7 @@ resource auth 'Microsoft.Web/sites/config@2024-04-01' = {
   }
 }
 output identityPrincipalId string = identity.properties.principalId
+output functionAppName string = app.name
+output mcpApplicationId string = entra.outputs.applicationId
+output clientScope string = entra.outputs.clientScope
 output endpoint string = 'https://${app.properties.defaultHostName}/runtime/webhooks/mcp'

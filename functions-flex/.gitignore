@@ -1,4 +1,8 @@
-config.json
+parameters.bicepparam
 main.json
+entra.json
+application.json
 bin/
 obj/
+publish/
+functions.zip

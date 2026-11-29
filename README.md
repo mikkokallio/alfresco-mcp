@@ -13,18 +13,20 @@ Two cost-efficient, fairly straightforward options for public HTTPS MCP access w
 
 Storage, private endpoints, DNS, networking and optional logging cost extra. APIM Developer is not a production-SLA alternative to production APIM tiers.
 
+Each option includes Azure portal steps and Bicep deployment commands. Use either deployment method.
+
 ## Shared setup
 
-- PowerShell 7 and Azure CLI. Sign in to the target tenant, select the subscription and create the configured resource group.
+- Sign in to the target tenant in the Azure portal or Azure CLI. Select the subscription and create a resource group.
 - Existing VNet with DNS, routes and firewall access to the private Alfresco HTTPS hostname. Backend certificates must be trusted; forward bearer headers without browser-login redirects.
 - Azure deployment: **Contributor** on the resource group and **Network Contributor** on the connected VNet. Entra: application creation/ownership or **Cloud Application Administrator**.
 - Alfresco administrator: configure bearer authentication, user mapping and existing repository ACLs.
 
 ## Entra and Alfresco
 
-1. Create or reuse the Alfresco resource application. Set `api.requestedAccessTokenVersion=2`, identifier URI `api://<BACKEND_APP_ID>` and an enabled delegated scope `alf_access`.
-2. Record the intended MCP client's application ID for `AllowedClientIds`. For Azure CLI token acquisition, use client ID `04b07795-8ddb-461a-bbee-02f9e1bf7b46`; do not allow it if it is not needed. Configure client authorization as described in the chosen option's README.
-3. Set `PrincipalClaim` to the access-token claim matching existing Alfresco usernames. Use `oid` only if the repository accounts actually use Entra object IDs. Configure the claim on the resource API, not only browser ID tokens.
+1. In **Microsoft Entra ID > App registrations**, create or reuse the single-tenant Alfresco resource application. In **Manifest**, set `api.requestedAccessTokenVersion=2`. In **Expose an API**, set identifier URI `api://<BACKEND_APP_ID>` and add an enabled delegated scope `alf_access`. Record the application ID and the scope's GUID from the manifest.
+2. Record the intended MCP client's application ID for `allowedClientIds`. For Azure CLI token acquisition, use client ID `04b07795-8ddb-461a-bbee-02f9e1bf7b46`; do not allow it if it is not needed. Configure client authorization as described in the chosen option's README.
+3. Set `principalClaim` to the access-token claim matching existing Alfresco usernames. Use `oid` only if the repository accounts actually use Entra object IDs. Configure the claim on the resource API, not only browser ID tokens.
 4. Preserve existing browser OIDC configuration and authentication-chain entries. Configure the repository's effective identity-service settings:
 
 ```properties

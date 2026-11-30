@@ -4,6 +4,9 @@ Low-cost, configuration-based option for development/non-production. **No produc
 
 Complete the [shared setup](../README.md#shared-setup).
 
+For the client-side OAuth setup and verified non-admin retrieval path, see
+[Copilot Studio with native APIM MCP](copilot-studio.md).
+
 ## Requirements
 
 - Dedicated APIM subnet with the [required NSG rules](https://learn.microsoft.com/azure/api-management/api-management-using-with-vnet). External VNet mode provides public inbound access and private outbound connectivity.

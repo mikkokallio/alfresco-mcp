@@ -15,10 +15,15 @@ Storage, private endpoints, DNS, networking and optional logging cost extra. API
 
 Each option includes Azure portal steps and Bicep deployment commands. Use either deployment method.
 
-The Functions option also has a [tested Copilot Studio / Microsoft 365
-Copilot integration guide](functions-flex/copilot-studio.md), including
-per-user OAuth connections, publication, connector sharing and acceptance
-checks. Its verification does not imply the APIM client path was tested.
+Client setup is documented for both paths:
+
+- [Functions Flex with Copilot Studio / Microsoft 365
+  Copilot](functions-flex/copilot-studio.md): two-user published-agent tests.
+- [Native APIM with Copilot Studio](apim-developer/copilot-studio.md):
+  verified non-admin Studio retrieval and cross-user access denial.
+
+Both guides cover per-user OAuth, publication, connector sharing and
+acceptance checks, and distinguish verified results from additional checks.
 
 ## Shared setup
 

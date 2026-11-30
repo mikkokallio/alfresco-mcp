@@ -42,7 +42,6 @@ Save each change. Wait for service and network updates to finish before configur
 
 Requires Azure CLI and Bicep. Run from this folder:
 
-
 ```powershell
 Copy-Item .\parameters.example.bicepparam .\parameters.bicepparam
 # Fill in parameters.bicepparam. alfrescoBaseUrl includes /alfresco.
@@ -51,6 +50,6 @@ az deployment group create --subscription <SUBSCRIPTION_ID> --resource-group <RE
 
 Creates a Developer APIM instance, a protected REST API and native `search`, `fetch`, `identity` MCP tools. The endpoint is printed after deployment. Send the Alfresco-audience delegated bearer; no subscription key or backend password.
 
-[main.bicep](main.bicep) defines the Developer service. [apis.bicep](apis.bicep) defines the REST operations, XML policies and native MCP bindings. Bicep deploys both; no provisioning script is required.
+[main.bicep](main.bicep) defines the Developer service. [apis.bicep](apis.bicep) defines the REST operations, XML policies and native MCP bindings.
 
 Infrastructure deployment can take 30–60 minutes. Use an unused service name and API prefix for a new deployment. Rerun the same parameter file to update resources managed by these templates.

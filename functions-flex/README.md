@@ -64,7 +64,7 @@ az deployment group create --subscription <SUBSCRIPTION_ID> --resource-group <RE
 
 Creates a 512-MB Linux FC1 app with zero always-ready instances, managed identity and private blob/queue storage. Creates a separate MCP API registration and managed-identity federation; no application secret.
 
-[main.bicep](main.bicep) defines Azure resources; [application.bicep](application.bicep) and [entra.bicep](entra.bicep) define the Entra app, scope, client authorization, service principal and federation. No provisioning script is required.
+[main.bicep](main.bicep) defines Azure resources; [application.bicep](application.bicep) and [entra.bicep](entra.bicep) define the Entra app, scope, client authorization, service principal and federation.
 
 1. Grant administrator consent to the printed application's delegated `alf_access` permission.
 2. If enterprise-app assignment is required, assign the intended users.

@@ -93,11 +93,12 @@ and create a **Model Context Protocol** connection.
 | Authorization URL | `https://login.microsoftonline.com/<TENANT_ID>/oauth2/v2.0/authorize` |
 | Token URL | `https://login.microsoftonline.com/<TENANT_ID>/oauth2/v2.0/token` |
 | Refresh URL, if shown | Same tenant-specific token URL |
-| Scopes | `mcp_access offline_access`, separated by a space |
+| Scopes | `api://<MCP_APP_ID>/mcp_access offline_access`, separated by a space |
 
-These are the UI scope values used in the live test. The permission being
-requested is the MCP API's `api://<MCP_APP_ID>/mcp_access`; verify the resulting
-token audience is the MCP API, not Microsoft Graph or the Alfresco API.
+Use the fully qualified custom API scope. An unqualified scope name can be
+interpreted as a Microsoft Graph permission and rejected with AADSTS650053.
+Verify the resulting token audience is the MCP API, not Microsoft Graph or
+the Alfresco API.
 Do not add broad Graph permissions to work around an OAuth error.
 
 Save the connector configuration and copy the **actual generated redirect

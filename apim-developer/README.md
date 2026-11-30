@@ -12,6 +12,8 @@ Complete the [shared setup](../README.md#shared-setup).
 
 ## Azure portal
 
+Save each change. Wait for service and network updates to finish before configuring APIs.
+
 1. Create **API Management**, select **Developer**, then configure **Network > Virtual network > External** with the dedicated subnet. Keep public gateway access enabled. Allow the required platform traffic and private outbound HTTPS to Alfresco.
 2. Under **APIs > + Add API > HTTP**, create `alfresco-rest`: HTTPS, web service URL `https://<ALFRESCO_HOST>/alfresco`, API URL suffix `alfresco-rest`. In **Settings**, clear **Subscription required**.
 3. Under **Design > All operations > Inbound processing > Code editor**, paste [auth.xml](auth.xml), replacing:
@@ -24,7 +26,7 @@ Complete the [shared setup](../README.md#shared-setup).
    | `__PRINCIPAL_CLAIM__` | Shared username-mapping claim |
    | `__CLIENT_VALUES__` | One `<value>CLIENT_APP_ID</value>` per allowed client |
 
-4. Add these operations; use the operation name as both display name and identifier. Parameters are required strings. For each operation, paste its XML file into the operation's policy code editor. Replace `__PRINCIPAL_CLAIM__` as above and `__ALFRESCO_URL__` with the backend URL including `/alfresco`.
+4. Add these operations; use the operation name as both display name and identifier. Under **Template**, set each parameter's **Type** to `string`; template parameters are required. For each operation, paste its XML file into the operation's policy code editor. Replace `__PRINCIPAL_CLAIM__` as above and `__ALFRESCO_URL__` with the backend URL including `/alfresco`.
 
    | Operation | Method / URL template | Policy |
    |---|---|---|

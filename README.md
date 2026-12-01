@@ -15,6 +15,15 @@ Storage, private endpoints, DNS, networking and optional logging cost extra. API
 
 Each option includes Azure portal steps and Bicep deployment commands. Use either deployment method.
 
+Client setup is documented for both paths:
+
+- [Functions Flex with Copilot Studio / Microsoft 365
+  Copilot](functions-flex/copilot-studio.md).
+- [Native APIM with Copilot Studio](apim-developer/copilot-studio.md).
+
+Both guides cover per-user OAuth, publication, connector sharing and
+acceptance checks using your own tenant, resources and test documents.
+
 ## Shared setup
 
 - Sign in to the target tenant in the Azure portal or Azure CLI. Select the subscription and create a resource group.

@@ -14,24 +14,12 @@ Studio agent
 There is **no Azure Function and no on-behalf-of token exchange** in this
 route. The connector requests the Alfresco backend audience directly.
 
-## What was verified
+## Scope
 
-The isolated same-tenant lab passed actual Studio preview tool calls with
-a non-admin user's own connection:
-
-- `identity` returned `matchesAuthenticatedUser=true`, `isAdmin=false`.
-- Search and retrieval returned the user's exact allowed document IDs.
-- Direct attempts to read another user's plain-text content, PDF metadata
-  and PDF text each returned 403, without restricted content.
-- The extended lab discovered all eight read-only tools and retrieved TXT,
-  PDF, Word, Excel and PowerPoint content. Folder browsing, PDF versions
-  and rendition status also passed.
-
-This repository still exposes only **`identity`, `search`, `fetch`**.
-The five additional tools and PDF/Office rendition support are lab
-extensions, **not included here**. Public `fetch` remains plain-text-only.
-These results are not a production-scale retrieval benchmark or evidence
-of Teams-specific tool execution.
+This repository exposes **`identity`, `search`, `fetch`**.
+`fetch` supports plain-text content only; PDF/Office extraction and
+additional browsing tools are not included. Use your own tenant,
+resource names, OAuth registrations and synthetic test documents.
 
 ## 1. Prepare the backend and OAuth client
 
@@ -43,8 +31,7 @@ Keep private routing and backend certificate validation intact.
    **value**, not the secret's ID. Record expiry and arrange rotation.
 2. Add delegated permission
    `api://<BACKEND_APP_ID>/alf_access` on that client. Arrange consent for
-   the intended users according to tenant policy; the lab used
-   user-specific grants rather than tenant-wide consent.
+   the intended users according to tenant policy.
 3. On the backend resource application, authorize this client for
    `alf_access`. Include it in the APIM client allowlist in **both** the
    REST API and MCP frontend authentication policies. Preserve other
@@ -71,10 +58,9 @@ OAuth 2.0 connection using manual/static configuration:
 | Refresh URL, if shown | Same tenant-specific token URL |
 | Scopes | `api://<BACKEND_APP_ID>/alf_access offline_access` |
 
-Use the **fully qualified** custom scope. In the actual first APIM
-connection attempt, bare `alf_access` was interpreted as a Microsoft Graph
-scope and failed with **AADSTS650053**. Do not add Graph permissions as a
-workaround.
+Use the **fully qualified** custom scope. An unqualified `alf_access`
+scope can be interpreted as a Microsoft Graph scope and fail with
+**AADSTS650053**. Do not add Graph permissions as a workaround.
 
 Save the connector, copy its **generated redirect URL**, and register that
 exact URI on this client's **Authentication > Web** platform. Do not reuse
@@ -83,9 +69,9 @@ non-admin test user.
 
 For an existing connector, Power Automate exposes custom connectors under
 **Connections > Custom connectors**. Its classic **Security** editor
-displayed scopes comma-separated in the lab; preserve that editor's
-format. Editing OAuth settings required re-entering the existing client
-secret before **Update connector** could save the qualified scope.
+may display scopes comma-separated; use the format required by that
+editor. Editing OAuth settings may require re-entering the existing client
+secret before **Update connector** can save the configuration.
 Verify that saving succeeds; an edited field alone is not persistence.
 
 Create the connection through the connector's **Test > New connection**

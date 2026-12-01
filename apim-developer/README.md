@@ -4,7 +4,7 @@ Low-cost, configuration-based option for development/non-production. **No produc
 
 Complete the [shared setup](../README.md#shared-setup).
 
-For the client-side OAuth setup and verified non-admin retrieval path, see
+For client-side OAuth setup, publication and acceptance checks, see
 [Copilot Studio with native APIM MCP](copilot-studio.md).
 
 ## Requirements

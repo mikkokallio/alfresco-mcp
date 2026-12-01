@@ -1,8 +1,8 @@
 # Copilot Studio and Microsoft 365 Copilot
 
 Connect a Copilot Studio agent to the [Functions Flex MCP server](README.md)
-using each user's Entra identity. This is the verified client integration
-path; it does not require APIM or an additional adapter.
+using each user's Entra identity. This integration does not require APIM
+or an additional adapter.
 
 ```text
 Studio / Microsoft 365 Copilot agent
@@ -12,28 +12,16 @@ Studio / Microsoft 365 Copilot agent
   -> private Alfresco REST + repository ACLs
 ```
 
-## What was tested
+## Scope
 
-On 30 November 2026, an isolated same-tenant deployment passed:
+This repository exposes **`identity`, `search`, `fetch`**.
+`fetch` supports plain-text content only; PDF/Office extraction and
+additional browsing tools are not included. Use your own tenant,
+resource names, OAuth registrations and synthetic test documents.
 
-- Actual Studio and Microsoft 365 dedicated-agent tool calls, not just
-  built-in Copilot chat or scripted MCP requests.
-- Two independently connected, non-admin users; each could retrieve their
-  own synthetic documents and received 403 for the other user's documents.
-- Natural-question search and retrieval without supplying document IDs or
-  filenames, a paraphrase, and refusal to invent an unsupported answer.
-- A second user's missing connection produced a Connect card rather than
-  silently using the maker's credentials.
-
-The tested lab extended the three tools in this public repository with
-read-only metadata/browsing/version/rendition tools and PDF/Office text
-extraction. Those extensions are **not included in this repository**.
-The authentication and client setup below also applies to the three-tool
-server here; `fetch` here remains plain-text-only.
-
-Teams installation was verified, but Teams-specific tool execution was
-not. Private citation links do not establish browser SSO or download UX.
-These results are not a production-scale retrieval benchmark.
+Validate each intended client separately: publication or installation
+alone does not verify tool execution. Private citation links do not
+establish browser SSO or download access.
 
 ## Prerequisites
 
@@ -46,8 +34,8 @@ These results are not a production-scale retrieval benchmark.
 - Permission to create/configure an Entra OAuth client and grant the
   delegated permissions required by your tenant's consent policy.
 
-Use the same tenant throughout. There is no cross-tenant configuration in
-this tested path. The native MCP URL is:
+Use the same tenant throughout; this guide does not cover cross-tenant
+configuration. The native MCP URL is:
 
 ```text
 https://<FUNCTION_APP_HOSTNAME>/runtime/webhooks/mcp
@@ -61,8 +49,7 @@ Keep the client separate from the MCP resource/API registration.
    application. Record its application/client ID.
 2. Under **API permissions**, add the MCP resource's delegated
    `api://<MCP_APP_ID>/mcp_access` permission. Arrange consent for the intended
-   users according to your tenant policy. The lab used user-specific grants
-   for two users, not tenant-wide grants.
+   users according to your tenant policy.
 3. Under **Certificates & secrets**, create a client secret. Transfer its
    **value**, not its ID, directly into the connector's masked field. Keep
    it out of source, chat and logs; record expiry and arrange rotation.
@@ -110,10 +97,10 @@ If connection creation reports a generic sign-in error:
 
 - Check client ID, secret value/expiry, tenant, scope and exact redirect.
 - Inspect Entra sign-in diagnostics for this particular client.
-- The custom connector's **Test > New connection** flow in Power Automate
-  was a working alternative entry point in the lab.
-- Refresh/reopen Studio after creating the connection elsewhere; a stale
-  tool-attachment wizard did not list the newly authenticated connection.
+- Try the custom connector's **Test > New connection** flow in Power
+  Automate as an alternative entry point.
+- Refresh/reopen Studio after creating the connection elsewhere if its
+  tool-attachment wizard does not list the authenticated connection.
 
 ## 3. Attach, save and publish
 
@@ -122,8 +109,8 @@ If connection creation reports a generic sign-in error:
 3. Verify that `identity`, `search` and `fetch` are discovered and enabled.
 4. Save the tool attachment and agent. Publish to the intended channel;
    verify actual publication success.
-5. Start a **fresh conversation** after attaching/publishing. An old preview
-   conversation in the lab still reported that the tools were unavailable.
+5. Start a **fresh conversation** after attaching/publishing to avoid stale
+   tool configuration in an existing conversation.
 
 Suggested agent instructions:
 
@@ -141,7 +128,7 @@ carried by the connector and enforced inside each server request.
 
 ## 4. Share both the agent and connector
 
-Sharing the agent alone was insufficient for the second user in the lab.
+Recipients need access to both the agent and its connector definition.
 
 1. Grant the intended recipient **Can use** access to the agent.
 2. Separately share the custom connector definition with that recipient as
@@ -152,10 +139,9 @@ Sharing the agent alone was insufficient for the second user in the lab.
    create an **independent connection**, explicitly selecting that user's
    Entra account. Return to the agent and continue the pending request.
 
-Without connector-definition sharing, the recipient's connection manager
-reported **Connector information unavailable**. After Can-view sharing,
-the recipient could create their own connection and the real tool result
-identified the recipient rather than the maker.
+If the recipient's connection manager reports **Connector information
+unavailable**, check connector-definition sharing. Verify that the actual
+tool identity identifies the recipient rather than the maker.
 
 Browser sessions for Studio, connector connection management and M365 can
 select different cached accounts. A tenant-qualified link or login hint
@@ -182,9 +168,8 @@ Use non-admin users and known allowed/denied synthetic documents:
 
 The public tool set uses literal search, capped at five results. Discovery
 may need several reformulations and is not an exhaustive repository listing.
-The extended lab found all five user fixtures without topic hints but also
-surfaced ACL-readable system files. Do not infer semantic/vector search or
-production-scale quality from those tests.
+Search can also return ACL-readable system files. Evaluate relevance using
+your own fixtures; literal search is not semantic/vector retrieval.
 
 ## Downstream impact and boundaries
 
@@ -201,6 +186,6 @@ Source URLs point at the private backend and require backend-audience
 authorization plus network reachability. They are evidence references,
 not automatically usable public download links.
 
-This guide verifies **Functions**, not APIM. The APIM option has a different
+This guide covers **Functions**, not APIM. The APIM option has a different
 token contract: it forwards the delegated Alfresco-audience token rather
 than performing the Functions MCP-audience-to-Alfresco OBO exchange.

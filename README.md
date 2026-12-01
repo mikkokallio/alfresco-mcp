@@ -18,12 +18,11 @@ Each option includes Azure portal steps and Bicep deployment commands. Use eithe
 Client setup is documented for both paths:
 
 - [Functions Flex with Copilot Studio / Microsoft 365
-  Copilot](functions-flex/copilot-studio.md): two-user published-agent tests.
-- [Native APIM with Copilot Studio](apim-developer/copilot-studio.md):
-  verified non-admin Studio retrieval and cross-user access denial.
+  Copilot](functions-flex/copilot-studio.md).
+- [Native APIM with Copilot Studio](apim-developer/copilot-studio.md).
 
 Both guides cover per-user OAuth, publication, connector sharing and
-acceptance checks, and distinguish verified results from additional checks.
+acceptance checks using your own tenant, resources and test documents.
 
 ## Shared setup
 

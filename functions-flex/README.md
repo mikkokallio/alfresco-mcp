@@ -4,7 +4,7 @@ Low-cost, usage-based managed hosting with native MCP triggers and C# handlers. 
 
 Complete the [shared setup](../README.md#shared-setup).
 
-For the verified end-user OAuth connection, agent publication and sharing
+For end-user OAuth connection, agent publication and sharing
 steps, see [Copilot Studio and Microsoft 365 Copilot](copilot-studio.md).
 
 ## Requirements
